@@ -1,0 +1,4 @@
+# Cave Story for the SNES, by Ryuvern, 2027. Licence: GPLv3, see LICENCES.md
+# Ends of areas of 32 KB that the game fills only in part and leaves to the sound: BB:AAAA = from there to the end of that half of bank BB.
+# Used only when AREAS in rom.py is full. When the game grows into one of them, its linker stops: then make the list and the sound anew.
+# None is needed: the sound has $02 to $1F, so the game can grow in its own banks without a new sound.

@@ -1,0 +1,9 @@
+# No conversion of line ends anywhere: RELEASE and music/finished.sha256 hold sums of these files
+* -text
+*.png binary
+*.gz binary
+# What the languages are, for the pages that count them
+*.s linguist-language=Assembly
+*.inc linguist-language=Assembly
+*.asm linguist-language=Assembly
+tools/soundchip/** linguist-vendored

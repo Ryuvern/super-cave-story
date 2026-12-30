@@ -1,0 +1,113 @@
+; Cave Story for the SNES, by Ryuvern, 2027. Licence: GPLv3, see LICENCES.md
+;
+; What the parts of the nine bosses look like. make_looks.py makes the pictures and the names of the looks from it.
+; Places are pixels on the original's sheets, left,top,right,bottom, as its own tables of frames have them (build/original/listing/boss_*).
+;
+; boss NUMBER NAME room ROOMS
+;	A new list. ROOMS: where he is, the first one is the room whose sprites his pictures use.
+; pictures NAME SHEET PLACE[|PLACE] ...
+;	Looks in the order of the original's frames: LOOK_<BOSS>_<NAME> is frame 0, + the frame for the others. PLACE|PLACE = facing right | left,
+;	one = both ways, none = no picture.
+; free NAME ...
+;	These pictures may also stand on lines of layer 2 that the body leaves free
+; sprite NUMBER NAME ...
+;	These pictures are taken from this sprite, although another one of the room has the same: this one has its place in sprite memory beside the boss
+; late STATE SPRITE ...
+;	He needs these sprites only from this state of part 0 on; before, the loader keeps their places for others
+; layer part N palettes P,P,.. [low | under]
+;	He has a body on layer 2, which has the layer while the body is on the screen. N = the part that carries it, P = the background palettes that his rooms leave free, low = behind all sprites of priority 2:
+;	only where the room has no decoration behind him.
+;	under = low, and the room is on layer 2 and he on layer 1 (src/backgrounds/convert.py reads it here): then he is behind the solid blocks and all sprites, and in front of the decoration
+; edges ROW ...
+;	Under the room, in one whose picture is drawn into its blocks (COMPOSED of tools/art/level.py): in these rows of blocks are some that stand in front of all things, but with the picture in them they cannot.
+;	So the pixels that are their own are on his layer, in front of everything
+; row FOLDER/SHEET PLACE palette P y LINE
+;	What stands on the floor side by side from the room's left wall to the column that part 0 has (part_row_to), each like PLACE, its upper edge on this line of the room, in one of the rows of `edges`. It is on his
+;	layer too, in the room's own background palette P, in front of all that is drawn before the shots: thirty places a line are more than sprites have
+; legs NAME part N X,Y ... by B
+;	These pictures, in their order, hang behind the body, their corners X, Y pixels from its own and up to B pixels to the left or the right of that, all of them by the same number. The first one is part N.
+;	Between moving doors the room's decoration has to be cut away over them, too (opens_of of make_looks.py)
+; between NAME X,Y ...
+;	The first of these pictures stand there, seen from the body's corner, behind its pieces of high priority and in front of the low ones. A tile that has both kinds of pieces gets the priority with which
+;	fewer of their pixels are wrong
+; asks NAME OTHER N
+;	The body NAME is all in front, the cheap way: the parts of `between` then have to be in front of it, and so they are in front of the blocks that stand in front of things, too. While one of them (16x16) meets
+;	such a block, the N-th body of the row OTHER is shown in its place: the same picture, whose inside is low. body.s (`meets_front`) knows the parts
+; body NAME SHEET PIECE ... [/ PIECE ...]
+;	One look of the body. PIECE = PLACE@X,Y: that picture X, Y pixels from the corner of the part; what comes later is in front. A piece that begins with
+;	a minus has the low priority. Behind the stroke: the same look with LOOK_FLASH; "/ none" = nothing is shown then
+; bodies NAME SHEET FIRST..LAST STEP PIECE ...
+;	The same for a row of looks: n goes from FIRST to LAST by STEP, and in a place n and -n mean this number: 4-n
+
+boss 1 omega room 10
+pictures BODY NpcOmg 0,0,80,56 80,0,160,56 160,0,240,56 80,0,160,56
+pictures STRUT NpcOmg 104,56,128,72|80,56,104,72
+pictures LEG NpcOmg 0,88,40,120|0,56,40,88 40,88,80,120|40,56,80,88
+
+boss 2 balfrog room 28
+pictures BODY NpcFrog none 80,48,160,112|0,48,80,112 80,112,160,176|0,112,80,176 80,176,160,240|0,176,80,240 240,48,320,112|160,48,240,112 240,112,320,200|160,112,240,200 200,24,240,48|200,0,240,24 80,24,120,48|80,0,120,24 120,24,160,48|120,0,160,24
+late 130 195
+
+boss 3 monster_x room 39
+pictures TARGET NpcX 0,192,16,208 16,192,32,208 32,192,48,208 48,192,64,208 0,208,16,224 16,208,32,224 32,208,48,224 48,208,64,224
+pictures TREAD_UP NpcX 0,0,72,32 0,32,72,64 72,0,144,32 144,0,216,32 72,32,144,64 144,32,216,64
+pictures TREAD_LOW NpcX 0,64,72,96 0,96,72,128 72,64,144,96 144,64,216,96 72,96,144,128 144,96,216,128
+pictures LEG NpcX 0,128,72,160 72,128,144,160 0,160,72,192 72,160,144,192
+free TREAD_UP TREAD_LOW
+layer part 7 palettes 5,6,7
+legs LEG part 13 -22,-20 54,-20 -22,36 54,36 by 3
+between TARGET 22,0 72,0 29,30 61,30
+asks STILL_32 DOORS_WIDE 11
+bodies DOORS NpcX 0..20 1 -216,0,320,48@0,0 264,96,312,144@52+n,0 216,96,264,144@4-n,0 / -216,48,320,96@0,0 264,96,312,144@52+n,0 216,96,264,144@4-n,0
+bodies DOORS_WIDE NpcX 21..32 1 -216,0,320,48@0,0 264,96,312,144@52+n,0 216,96,264,144@4-n,0
+body STILL_0 NpcX 216,0,320,48@0,0 264,96,312,144@52,0 216,96,264,144@4,0
+body STILL_20 NpcX 216,0,320,48@0,0 264,96,312,144@72,0 216,96,264,144@-16,0
+body STILL_32 NpcX 216,0,320,48@0,0 264,96,312,144@84,0 216,96,264,144@-28,0
+body RED NpcX 216,48,320,96@0,0 264,96,312,144@72,0 216,96,264,144@-16,0
+body DEAD NpcX 216,144,320,192@0,0 264,96,312,144@52,0 216,96,264,144@4,0
+; Shut, as STILL_0, but the original draws the targets behind the doors all the same, and some pixels of two of them stand out: target 1 (above the right door), 2 (below the left one), both
+body SHUT_1 NpcX 216,0,320,48@0,0 16,192,32,208@72,0 264,96,312,144@52,0 216,96,264,144@4,0
+body SHUT_2 NpcX 216,0,320,48@0,0 32,192,48,208@29,30 264,96,312,144@52,0 216,96,264,144@4,0
+body SHUT_BOTH NpcX 216,0,320,48@0,0 16,192,32,208@72,0 32,192,48,208@29,30 264,96,312,144@52,0 216,96,264,144@4,0
+
+boss 4 core room 47
+pictures MINI NpcAlmo1 256,0,320,40 256,40,320,80 256,80,320,120
+layer part 4 palettes 5,6,7 low
+body OPEN NpcAlmo1 72,0,160,112@72,0 0,0,72,112@0,0 / 72,112,160,224@72,0 0,112,72,224@0,0
+body CLOSED NpcAlmo1 72,0,160,112@72,0 160,0,232,112@0,0
+
+boss 5 ironhead room 31
+pictures BODY NpcIronH 0,0,64,24 64,0,128,24 128,0,192,24 64,0,128,24 0,0,64,24 192,0,256,24 256,0,320,24 192,0,256,24 256,48,320,72
+pictures HURT NpcIronH 0,24,64,48 64,24,128,48 128,24,192,48 64,24,128,48 0,24,64,48 192,24,256,48 256,24,320,48 192,24,256,48 256,48,320,72
+
+boss 6 sisters room 51
+pictures HEAD NpcTwinD 0,112,40,144|0,80,40,112 40,112,80,144|40,80,80,112 80,112,120,144|80,80,120,112 120,112,160,144|120,80,160,112
+pictures BODY NpcTwinD 0,40,40,80|0,0,40,40 40,40,80,80|40,0,80,40 80,40,120,80|80,0,120,40
+
+boss 7 undead_core room 68
+pictures ROTATOR NpcAlmo2 256,0,320,40 256,40,320,80 256,80,320,120
+sprite 387 ROTATOR
+free ROTATOR
+layer part 4 palettes 5,6,7 under
+body CLOSED NpcAlmo2 72,0,160,112@72,0 160,0,232,112@0,0
+body SKULL NpcAlmo2 72,0,160,112@72,0 0,0,72,112@0,0 160,112,232,152@0,40 / 72,112,160,224@72,0 0,112,72,224@0,0 160,112,232,152@0,40
+body TEETH NpcAlmo2 72,0,160,112@72,0 0,0,72,112@0,0 160,152,232,192@0,40 / 72,112,160,224@72,0 0,112,72,224@0,0 160,152,232,192@0,40
+body MOUTH NpcAlmo2 72,0,160,112@72,0 0,0,72,112@0,0 160,192,232,232@0,40 / 72,112,160,224@72,0 0,112,72,224@0,0 160,192,232,232@0,40
+body BROKEN NpcAlmo2 72,0,160,112@72,0 0,0,72,112@0,0 248,160,320,200@0,40 / 72,112,160,224@72,0 0,112,72,224@0,0 248,160,320,200@0,40
+
+boss 8 heavy_press room 82,85
+layer part 0 palettes 6,7 low
+body FRAME_0 NpcPress 0,0,80,120@0,0 / 0,120,80,240@0,0
+body FRAME_1 NpcPress 80,0,160,120@0,0 / none
+body FRAME_2 NpcPress 160,0,240,120@0,0 / none
+
+boss 9 ballos room 87
+layer part 3 palettes 3,7 under
+row Stage/PrtHell 128,152,160,176 palette 2 y 296
+edges 2 19
+body ROCK NpcBallos 0,0,120,120@0,0 / 120,0,240,120@0,0
+body RED NpcBallos 0,120,120,240@0,0 / 120,120,240,240@0,0
+body EYES NpcBallos 0,0,120,120@0,0 296,0,320,16@72,24 272,0,296,16@24,24 / 120,0,240,120@0,0 296,0,320,16@72,24 272,0,296,16@24,24
+body EYES_HALF NpcBallos 0,0,120,120@0,0 296,16,320,32@72,24 272,16,296,32@24,24 / 120,0,240,120@0,0 296,16,320,32@72,24 272,16,296,32@24,24
+body EYES_SHUT NpcBallos 0,0,120,120@0,0 296,32,320,48@72,24 272,32,296,48@24,24 / 120,0,240,120@0,0 296,32,320,48@72,24 272,32,296,48@24,24
+body RED_EYES NpcBallos 0,120,120,240@0,0 240,32,264,48@72,24 240,16,264,32@24,24 / 120,120,240,240@0,0 240,32,264,48@72,24 240,16,264,32@24,24

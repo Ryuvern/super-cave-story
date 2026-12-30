@@ -1,0 +1,31 @@
+# What the build makes: the unpacked game, the data, the logs, the cartridge
+/build/
+# What the build is given, when it lies in this folder
+/nxengine-evo/
+/cc65/
+# The original game never belongs in here: archives, its folder, its programs, its data
+*.zip
+*.7z
+*.rar
+[Cc]ave*[Ss]tory*/
+[Dd]oukutsu*/
+*.exe
+*.pbm
+*.pxm
+*.pxe
+*.pxa
+*.pxt
+*.tsc
+*.org
+npc.tbl
+stage.tbl
+Config.dat
+Profile*.dat
+# Cartridge files and saved games
+*.sfc
+*.smc
+*.srm
+# Python's caches, object files
+__pycache__/
+*.pyc
+*.o
